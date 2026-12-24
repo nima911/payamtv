@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پیام تی‌وی (PayamTV) — پیام‌رسان خانوادگی روی تلویزیون هوشمند</title>
+  <meta name="description" content="پیام تی‌وی: ارسال فوری پیام‌های عاشقانه، تبریک تولد، عکس خانوادگی، تیکه کوتاه فیلم و پیام صوتی مستقیم روی صفحهٔ تلویزیون هوشمند.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050814;
+      --bg-2: #0a1024;
+      --surface: rgba(17, 25, 48, 0.72);
+      --surface-strong: rgba(20, 30, 58, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --rose: #f43f5e;
+      --pink: #ec4899;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --ambilight: rgba(244, 63, 94, 0.42);
+      --shadow-3d: 0 35px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --bg-2: #e2e8f0;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-strong: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow-3d: 0 28px 60px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      direction: rtl;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 600px at 85% -5%, rgba(244, 63, 94, 0.22), transparent 60%),
+        radial-gradient(900px 550px at 10% 10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(700px 500px at 50% 95%, rgba(168, 85, 247, 0.14), transparent 60%),
+        var(--bg);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    bdi, code, .ltr {
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Ambient floating orbs */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+    }
+    body.light .bg-grid {
+      background-image:
+        linear-gradient(rgba(15,23,42,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.04) 1px, transparent 1px);
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(5, 8, 20, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    body.light header { background: rgba(241, 245, 249, 0.85); }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 900;
+      font-size: 20px;
+    }
+    .brand-cube {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.42), inset 0 1px 1px rgba(255,255,255,0.45);
+      transform: perspective(400px) rotateY(-12deg) rotateX(8deg);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.8px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 54px;
+      display: grid;
+      grid-template-columns: 1.02fr 1.12fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding-top: 28px; }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+      font-size: 12.8px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    body.light .hero-badge { color: #be123c; }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(29px, 4.1vw, 45px);
+      line-height: 1.28;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .grad-text {
+      background: linear-gradient(135deg, #fda4af 0%, #f43f5e 45%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    body.light .grad-text {
+      background: linear-gradient(135deg, #e11d48 0%, #9333ea 55%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 15.8px;
+      margin: 0 0 24px;
+      max-width: 540px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 15px;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      color: #fff;
+      box-shadow: 0 14px 34px rgba(244, 63, 94, 0.38), inset 0 1px 1px rgba(255,255,255,0.35);
+    }
+    .btn-glass {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Interactive theme switcher pills */
+    .demo-bar {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .demo-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .demo-chip.active {
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      border-color: rgba(255,255,255,0.5);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+    }
+
+    /* 3D Showcase Stage (TV + Phone) */
+    .stage-3d {
+      position: relative;
+      perspective: 1500px;
+      padding: 20px 10px 30px;
+      min-height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ambilight-halo {
+      position: absolute;
+      width: 86%;
+      height: 76%;
+      border-radius: 40px;
+      background: radial-gradient(circle, var(--ambilight) 0%, rgba(56,189,248,0.18) 55%, transparent 75%);
+      filter: blur(42px);
+      z-index: 0;
+      transition: background 0.45s ease;
+    }
+    .scene-group {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      transform-style: preserve-3d;
+      transform: rotateY(10deg) rotateX(4deg);
+      transition: transform 0.25s ease-out;
+      z-index: 1;
+    }
+
+    /* 3D Smart TV */
+    .tv-3d {
+      width: 92%;
+      margin-right: auto;
+      background: linear-gradient(160deg, #1a233a, #090d18);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 13px;
+      box-shadow:
+        -18px 28px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transform: translateZ(10px);
+      position: relative;
+    }
+    .tv-screen {
+      border-radius: 14px;
+      padding: 22px 18px;
+      min-height: 270px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 45%),
+        linear-gradient(135deg, #0b1120 0%, #172038 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .tv-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .dot-p {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: floatUp 4.5s infinite ease-in-out;
+    }
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+      50% { transform: translateY(-16px) scale(1.25); opacity: 0.95; }
+    }
+    .tv-overlay-card {
+      width: 88%;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(180deg, rgba(69, 13, 39, 0.92), rgba(28, 7, 20, 0.92));
+      border: 2px solid #fbbf24;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 26px rgba(251, 191, 36, 0.25);
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 2;
+      transition: all 0.35s ease;
+    }
+    .tv-badge {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tv-sticker { font-size: 40px; margin: 8px 0 2px; line-height: 1.1; }
+    .tv-title { font-size: 18px; font-weight: 800; margin: 4px 0; }
+    .tv-body { font-size: 12.5px; color: #e2e8f0; margin: 0 0 12px; }
+    .tv-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding-top: 9px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .tv-ok {
+      background: #fff;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .tv-neck {
+      width: 44px;
+      height: 18px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+    }
+    .tv-base {
+      width: 145px;
+      height: 8px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #334155, #94a3b8, #334155);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+    }
+
+    /* 3D Smartphone overlapping in foreground */
+    .phone-3d {
+      position: absolute;
+      right: -6px;
+      bottom: 4px;
+      width: 176px;
+      background: linear-gradient(160deg, #1e293b, #090d16);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 28px;
+      padding: 9px;
+      box-shadow:
+        16px 26px 50px rgba(0, 0, 0, 0.72),
+        inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      transform: translateZ(65px) rotateY(-18deg) rotateX(6deg);
+      z-index: 4;
+    }
+    @media (max-width: 560px) {
+      .phone-3d { width: 144px; right: 0; bottom: -10px; }
+      .tv-3d { width: 96%; }
+    }
+    .phone-screen {
+      background: #080c17;
+      border-radius: 20px;
+      padding: 10px 9px;
+      color: #fff;
+      font-size: 10px;
+    }
+    .phone-notch {
+      width: 48px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      margin: 0 auto 8px;
+    }
+    .ph-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .ph-vip {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 8.5px;
+    }
+    .ph-mode {
+      border-radius: 10px;
+      padding: 7px 8px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 9.5px;
+    }
+    .ph-m1 { background: linear-gradient(90deg, #1e293b, #0f172a); border-color: rgba(56,189,248,0.45); }
+    .ph-m2 { background: linear-gradient(90deg, #2e1a3b, #160e24); border-color: rgba(236,72,153,0.5); }
+    .ph-m3 { background: linear-gradient(90deg, #142b3b, #0c1a26); border-color: rgba(34,211,238,0.45); }
+    .ph-send {
+      margin-top: 6px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      padding: 6px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 9.5px;
+    }
+
+    /* Floating 3D Badges */
+    .float-pill {
+      position: absolute;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.4);
+      transform: translateZ(80px);
+      z-index: 5;
+      animation: bob 4s ease-in-out infinite;
+    }
+    .fp-1 { top: 8px; left: 10px; }
+    .fp-2 { bottom: 24px; left: 14px; animation-delay: 1.5s; color: #86efac; }
+    @keyframes bob {
+      0%, 100% { transform: translateZ(80px) translateY(0); }
+      50% { transform: translateZ(80px) translateY(-7px); }
+    }
+
+    /* Sections & 3D Cards */
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 26px; }
+    .sec-head h2 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 29px); font-weight: 900; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 14.8px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    @media (max-width: 840px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .card-3d {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-3d);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-6px);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+    }
+    .card-3d h3 { margin: 0 0 8px; font-size: 17.5px; font-weight: 800; }
+    .card-3d p { margin: 0; color: var(--muted); font-size: 13.8px; }
+
+    /* VIP Card */
+    .vip-card {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.10), var(--surface-strong));
+    }
+    .price-tag {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 6px 0 14px;
+    }
+    body.light .price-tag { color: #b45309; }
+    ul.clean { margin: 0; padding: 0; list-style: none; }
+    ul.clean li {
+      padding: 6px 0;
+      font-size: 14px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    /* Privacy */
+    .privacy-box {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+    }
+    .privacy-box ul {
+      margin: 12px 0 0;
+      padding-right: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .privacy-box li { margin-bottom: 7px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-cube">📺</span>
+        <span>پیام تی‌وی</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">امکانات</a>
+        <a href="#vip">نسخهٔ <bdi dir="ltr">VIP</bdi></a>
+        <a href="#setup">نصب تلویزیون</a>
+        <a href="#privacy">حریم خصوصی</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-btn" id="themeToggle" type="button">☀️ حالت روز</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-badge">✨ پیام‌رسان هوشمند خانواده برای تلویزیون</div>
+        <h1>
+          تبریک، عکس و تیکه فیلم را
+          <span class="grad-text">زنده روی تلویزیون</span>
+          بفرست!
+        </h1>
+        <p class="hero-sub">
+          با <bdi dir="ltr">پیام تی‌وی (PayamTV)</bdi> از گوشی خودت — چه توی شبکهٔ وای‌فای خانه و چه از راه دور — پیام‌های عاشقانه، تبریک تولد، عکس خانوادگی، کلیپ کوتاه و پیام صوتی را با کادر شیشه‌ای و افکت‌های جشن مستقیم روی صفحهٔ تلویزیون بفرست.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#vip">📱 دریافت اپ موبایل از کافه‌بازار</a>
+          <a class="btn btn-glass" href="#setup">📺 دانلود نسخهٔ تلویزیون (<bdi dir="ltr">Android TV</bdi>)</a>
+        </div>
+
+        <div class="demo-bar">
+          <span class="demo-label">پیش‌نمایش زنده:</span>
+          <button class="demo-chip active" data-theme="birthday" type="button">🎂 تولد</button>
+          <button class="demo-chip" data-theme="love" type="button">❤️ عاشقانه</button>
+          <button class="demo-chip" data-theme="surprise" type="button">✨ سورپرایز</button>
+          <button class="demo-chip" data-theme="yalda" type="button">🍉 شب یلدا</button>
+        </div>
+      </div>
+
+      <div class="stage-3d" id="stage3d">
+        <div class="ambilight-halo" id="ambilight"></div>
+
+        <div class="scene-group" id="sceneGroup">
+          <div class="float-pill fp-1">🎬 تیکه کوتاه فیلم + آهنگ</div>
+          <div class="float-pill fp-2">✓✓ دیده شد روی تلویزیون</div>
+
+          <!-- 3D Smart TV -->
+          <div class="tv-3d">
+            <div class="tv-screen">
+              <div class="tv-particles">
+                <span class="dot-p" style="top:14%;left:14%;background:#fbbf24;"></span>
+                <span class="dot-p" style="top:22%;right:18%;background:#f43f5e;animation-delay:0.8s;"></span>
+                <span class="dot-p" style="bottom:20%;left:22%;background:#38bdf8;animation-delay:1.6s;"></span>
+                <span class="dot-p" style="bottom:16%;right:24%;background:#a855f7;animation-delay:2.3s;"></span>
+              </div>
+              <div class="tv-overlay-card" id="tvOverlayCard">
+                <span class="tv-badge" id="tvBadge">🎂 جشن و تبریک</span>
+                <div class="tv-sticker" id="tvSticker">💐</div>
+                <div class="tv-title" id="tvTitle">تولدت مبارک عزیزم!</div>
+                <p class="tv-body" id="tvBody">امشب ساعت ۹ منتظر سورپرایز توی پذیرایی باش ❤️</p>
+                <div class="tv-foot">
+                  <span>از طرف نیما • <bdi dir="ltr">21:00</bdi></span>
+                  <span class="tv-ok">باشه، خوندم ✓</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tv-neck"></div>
+          <div class="tv-base"></div>
+
+          <!-- 3D Smartphone -->
+          <div class="phone-3d">
+            <div class="phone-screen">
+              <div class="phone-notch"></div>
+              <div class="ph-head">
+                <span>پیام تی‌وی</span>
+                <span class="ph-vip">👑 VIP</span>
+              </div>
+              <div class="ph-mode ph-m1"><span>✉️</span><span>پیام سریع</span></div>
+              <div class="ph-mode ph-m2"><span>🎉</span><span>تبریک و سورپرایز</span></div>
+              <div class="ph-mode ph-m3"><span>🎬</span><span>عکس، فیلم و صدا</span></div>
+              <div class="ph-send">📺 ارسال روی تلویزیون</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>محیطی شیک، خلوت و حرفه‌ای</h2>
+        <p>اپ موبایل با طراحی روز و شب و ۵ بخش مجزا ساخته شده تا ارسال پیام فقط چند ثانیه طول بکشه.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card-3d">
+          <div class="icon-box">✉️</div>
+          <h3>۵ بخش مجزا و منظم</h3>
+          <p>صفحهٔ اول بین پیام سریع، تبریک و سورپرایز، عکس/فیلم/صدا، زمان‌بندی‌شده‌ها و کادر مجزای پیام‌های اخیر تفکیک شده است.</p>
+        </div>
+        <div class="card-3d">
+          <div class="icon-box">🎬</div>
+          <h3>تیکه کوتاه فیلم و آهنگ</h3>
+          <p>انتخاب کلیپ ویدیویی تا ۱۲ ثانیه با صدای اصلی، عکس خانوادگی با کادربندی <bdi dir="ltr">16:9</bdi>، پیام صوتی و ۴ ملودی پس‌زمینه.</p>
+        </div>
+        <div class="card-3d">
+          <div class="icon-box">⚡</div>
+          <h3>بستن آنی و تایید «دیده شد»</h3>
+          <p>به‌محض اینکه روی تلویزیون دکمهٔ «باشه، خوندم ✓» زده بشه، روی گوشیت تایید می‌گیری و هر لحظه می‌تونی پیام رو از گوشی ببندی.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="vip">
+      <div class="sec-head">
+        <h2>مقایسهٔ نسخهٔ رایگان و پکیج <bdi dir="ltr">VIP</bdi></h2>
+        <p>امکانات پایه رایگان هستند؛ پکیج <bdi dir="ltr">VIP</bdi> با یک‌بار پرداخت امن کافه‌بازار برای همیشه فعال می‌شه.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card-3d">
+          <h3>نسخهٔ رایگان</h3>
+          <div class="price-tag" style="color: var(--cyan);">رایگان برای همیشه</div>
+          <ul class="clean">
+            <li>✓ اتصال ۱ تلویزیون با <bdi dir="ltr">QR Code</bdi> یا کد ۶ کاراکتری</li>
+            <li>✓ ارسال فوری در شبکهٔ خانه (<bdi dir="ltr">LAN</bdi>) و از راه دور</li>
+            <li>✓ ۴ تم آماده + ۲ قاب (شیشه‌ای و سینمایی)</li>
+            <li>✓ ۳ اندازهٔ متن (کوچک، متوسط، بزرگ) + صدای اعلان</li>
+            <li>✓ گزارش «دیده شد ✓✓» و بستن آنی پیام از روی گوشی</li>
+          </ul>
+        </div>
+        <div class="card-3d vip-card">
+          <h3>👑 پکیج کامل <bdi dir="ltr">VIP</bdi></h3>
+          <div class="price-tag">۶۹,۰۰۰ تومان (یک‌بار برای همیشه)</div>
+          <ul class="clean">
+            <li>✓ ارسال عکس خانوادگی با کادربندی هوشمند و پس‌زمینهٔ بلور</li>
+            <li>✓ ارسال تیکه کوتاه فیلم تا ۱۲ ثانیه با پخش حلقه‌ای</li>
+            <li>✓ ضبط پیام صوتی ۱۵ ثانیه‌ای و پخش آهنگ پس‌زمینه</li>
+            <li>✓ ۴ افکت جشن (کاغذرنگی، قلب، برف، آتش‌بازی) + ۸ استیکر بزرگ</li>
+            <li>✓ زمان‌بندی پیام، تکرار خودکار و ارسال هم‌زمان به چند تلویزیون</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="sec-head">
+        <h2>راه‌اندازی روی تلویزیون در ۳ قدم</h2>
+        <p>سازگار با شیائومی، سونی، <bdi dir="ltr">TCL</bdi> و تمام تلویزیون‌های <bdi dir="ltr">Android TV 8+</bdi> بدون هیچ پنجرهٔ مزاحم هنگام روشن شدن تلویزیون.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card-3d">
+          <div class="icon-box">۱</div>
+          <h3>نصب <bdi dir="ltr">PayamTV-TV.apk</bdi></h3>
+          <p>اپ گیرنده را روی تلویزیون نصب کن و مجوز نمایش روی برنامه‌ها را فقط یک بار فعال کن.</p>
+        </div>
+        <div class="card-3d">
+          <div class="icon-box">۲</div>
+          <h3>اسکن <bdi dir="ltr">QR Code</bdi></h3>
+          <p>با اپ موبایل، کد <bdi dir="ltr">QR</bdi> یا کد ۶ کاراکتری روی صفحهٔ تلویزیون را وارد کن تا جفت شوند.</p>
+        </div>
+        <div class="card-3d">
+          <div class="icon-box">۳</div>
+          <h3>ارسال لحظه‌ای</h3>
+          <p>تم، عکس یا فیلم را انتخاب کن و بفرست؛ پیام با افکت و صدای دلخواهت روی تلویزیون ظاهر می‌شه!</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="privacy-box">
+        <h2 style="margin:0 0 8px;font-size:21px;">🔒 حریم خصوصی و پشتیبانی (<bdi dir="ltr">Privacy Policy</bdi>)</h2>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          اپلیکیشن <strong>پیام تی‌وی (<bdi dir="ltr">PayamTV</bdi>)</strong> کاملاً خانوادگی و بدون جمع‌آوری داده‌های شخصی طراحی شده است:
+        </p>
+        <ul>
+          <li>هیچ اطلاعات مخاطبین، موقعیت مکانی یا اطلاعات بانکی ذخیره یا به شخص ثالث ارسال نمی‌شود.</li>
+          <li>پیام‌ها، عکس‌ها، کلیپ‌ها و صداها فقط با کلید امنیتی اختصاصی تلویزیونِ متصل‌شدهٔ خودتان منتقل می‌شوند.</li>
+          <li>دسترسی دوربین فقط برای اسکن <bdi dir="ltr">QR Code</bdi> و دسترسی میکروفون فقط هنگام فشردن دکمهٔ ضبط پیام صوتی استفاده می‌شود.</li>
+          <li>ایمیل پشتیبانی: <bdi dir="ltr">support@payamtv.ir</bdi></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>© ۲۰۲۵ <strong>پیام تی‌وی (<bdi dir="ltr">PayamTV</bdi>)</strong> — لحظه‌های گرم خانوادگی روی تلویزیون</span>
+    <span>پرداخت امن درون‌برنامه‌ای با <bdi dir="ltr">Cafe Bazaar Poolakey</bdi></span>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.body.classList.toggle('light');
+      themeToggle.textContent = isLight ? '🌙 حالت شب' : '☀️ حالت روز';
+    });
+
+    const themes = {
+      birthday: {
+        bg: 'linear-gradient(180deg, rgba(59,36,7,0.94), rgba(27,16,4,0.94))',
+        border: '#fbbf24',
+        halo: 'rgba(251, 191, 36, 0.42)',
+        badge: '🎂 جشن و تبریک',
+        sticker: '💐',
+        title: 'تولدت مبارک عزیزم!',
+        body: 'امشب ساعت ۹ منتظر سورپرایز توی پذیرایی باش ❤️'
+      },
+      love: {
+        bg: 'linear-gradient(180deg, rgba(69,13,39,0.94), rgba(33,7,22,0.94))',
+        border: '#fb7185',
+        halo: 'rgba(244, 63, 94, 0.46)',
+        badge: '❤️ پیام عاشقانه',
+        sticker: '❤️‍🔥',
+        title: 'دلتنگتم!',
+        body: 'فقط خواستم بگم خیلی دوستت دارم و به فکرتم 🌸'
+      },
+      surprise: {
+        bg: 'linear-gradient(180deg, rgba(36,25,74,0.94), rgba(17,13,40,0.94))',
+        border: '#a78bfa',
+        halo: 'rgba(167, 139, 250, 0.45)',
+        badge: '✨ سورپرایز ویژه',
+        sticker: '🎉',
+        title: 'یه خبر خوب دارم!',
+        body: 'همین الان به آشپزخونه یه سر بزنید، یه چیز خوشمزه هست!'
+      },
+      yalda: {
+        bg: 'linear-gradient(180deg, rgba(74,14,27,0.94), rgba(33,5,13,0.94))',
+        border: '#f87171',
+        halo: 'rgba(248, 113, 113, 0.44)',
+        badge: '🍉 شب یلدا مبارک',
+        sticker: '👑',
+        title: 'یلداتون مبارک خانواده!',
+        body: 'هندونه و آجیل آماده‌ست، دور هم جمع شیم ✨'
+      }
+    };
+
+    const cardEl = document.getElementById('tvOverlayCard');
+    const haloEl = document.getElementById('ambilight');
+    document.querySelectorAll('.demo-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.demo-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = themes[btn.dataset.theme];
+        if (!t) return;
+        cardEl.style.background = t.bg;
+        cardEl.style.borderColor = t.border;
+        haloEl.style.background = `radial-gradient(circle, ${t.halo} 0%, rgba(56,189,248,0.16) 55%, transparent 75%)`;
+        document.getElementById('tvBadge').textContent = t.badge;
+        document.getElementById('tvSticker').textContent = t.sticker;
+        document.getElementById('tvTitle').textContent = t.title;
+        document.getElementById('tvBody').textContent = t.body;
+      });
+    });
+
+    const stage = document.getElementById('stage3d');
+    const scene = document.getElementById('sceneGroup');
+    stage.addEventListener('mousemove', (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      scene.style.transform = `rotateY(${10 + x * 14}deg) rotateX(${4 - y * 10}deg)`;
+    });
+    stage.addEventListener('mouseleave', () => {
+      scene.style.transform = 'rotateY(10deg) rotateX(4deg)';
+    });
+  </script>
+</body>
+</html>
