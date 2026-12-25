@@ -79,7 +79,7 @@
       opacity: 0.68;
       transition: opacity 0.6s ease;
     }
-    body.light .aurora-layer { opacity: 0.32; }
+    body.light .aurora-layer { opacity: 0.62; }
 
     .aurora-orb {
       position: absolute;
@@ -140,8 +140,8 @@
     }
     body.light .perspective-floor {
       background-image:
-        linear-gradient(to right, rgba(15,23,42,0.07) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15,23,42,0.07) 1px, transparent 1px);
+        linear-gradient(to right, rgba(79,70,229,0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(79,70,229,0.16) 1px, transparent 1px);
     }
     @keyframes floorScroll {
       from { background-position: 0 0; }
@@ -759,17 +759,17 @@
       font-size: 12px;
       font-weight: 700;
       box-shadow: 0 16px 36px rgba(0,0,0,0.48);
-      transform: translateZ(92px);
-      z-index: 6;
+      transform: translateZ(126px);
+      z-index: 8;
       animation: bob 4.2s ease-in-out infinite;
     }
-    .fp-1 { top: -4px; left: 8px; }
+    .fp-1 { top: -8px; left: 8px; }
     .fp-2 { bottom: 26px; left: 10px; animation-delay: 1.6s; color: #86efac; }
-    .fp-3 { top: 44%; right: -26px; animation-delay: 0.9s; color: #fde68a; }
+    .fp-3 { top: 22px; right: -8px; animation-delay: 0.9s; color: #fde68a; }
     @media (max-width: 600px) { .fp-3 { display: none; } }
     @keyframes bob {
-      0%, 100% { transform: translateZ(92px) translateY(0); }
-      50% { transform: translateZ(92px) translateY(-8px); }
+      0%, 100% { transform: translateZ(126px) translateY(0); }
+      50% { transform: translateZ(126px) translateY(-8px); }
     }
 
     /* ========== SECTIONS & 3D SPOTLIGHT CARDS ========== */
@@ -1628,13 +1628,15 @@
           const py = cy + (st.y - my * (st.z / 300)) * k;
           if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
           const alpha = Math.max(0.08, Math.min(0.95, 1 - st.z / 980));
-          const rad = Math.max(0.7, st.s * k * 1.15);
+          const rad = Math.max(0.7, st.s * k * (isLight ? 1.45 : 1.15));
           proj.push({ x: px, y: py, a: alpha, t: st.tint });
 
           ctx.beginPath();
           ctx.arc(px, py, rad, 0, Math.PI * 2);
           if (isLight) {
-            ctx.fillStyle = st.tint ? `rgba(${currentParticleRGB}, ${alpha * 0.5})` : `rgba(30,41,59,${alpha * 0.25})`;
+            ctx.fillStyle = st.tint
+              ? `rgba(225, 29, 72, ${Math.min(0.92, alpha * 0.85)})`
+              : `rgba(79, 70, 229, ${Math.min(0.78, alpha * 0.62)})`;
           } else {
             ctx.fillStyle = st.tint ? `rgba(${currentParticleRGB}, ${alpha})` : `rgba(226,232,240,${alpha * 0.85})`;
           }
@@ -1648,10 +1650,13 @@
             const b = proj[j];
             const dx = a.x - b.x, dy = a.y - b.y;
             const d2 = dx * dx + dy * dy;
-            if (d2 < 10500) {
-              const op = (1 - d2 / 10500) * (isLight ? 0.12 : 0.18);
-              ctx.strokeStyle = `rgba(${currentParticleRGB}, ${op.toFixed(3)})`;
-              ctx.lineWidth = 0.8;
+            const maxD2 = isLight ? 15000 : 10500;
+            if (d2 < maxD2) {
+              const op = (1 - d2 / maxD2) * (isLight ? 0.34 : 0.18);
+              ctx.strokeStyle = isLight
+                ? `rgba(99, 102, 241, ${op.toFixed(3)})`
+                : `rgba(${currentParticleRGB}, ${op.toFixed(3)})`;
+              ctx.lineWidth = isLight ? 1.1 : 0.8;
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(b.x, b.y);
